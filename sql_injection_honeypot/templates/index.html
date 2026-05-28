@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% block title %}HoneySec – SQL Injection Detection System{% endblock %}
+{% block content %}
+
+<style>
+/* ── Display / serif typography ── */
+.display-font { font-family: 'Playfair Display', Georgia, serif; }
+
+/* ── HERO ── */
+.hero-v2 {
+  background: var(--bg);
+  padding: 5rem 2rem 4rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 0.4rem 1rem;
+  font-size: 0.82rem; font-weight: 600; color: var(--text);
+  margin-bottom: 2rem;
+}
+.hero-badge .dot-green { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 6px var(--success); animation: pulse 2s infinite; }
+
+.hero-v2 h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.9rem, 4.5vw, 3rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+}
+.hero-v2 h1 .accent {
+  font-style: italic;
+  color: var(--primary);
+}
+.hero-v2 .hero-sub {
+  max-width: 600px; margin: 0 auto 2.5rem;
+  color: var(--text-muted); font-size: 1rem; line-height: 1.7;
+}
+.hero-v2 .hero-cta {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+}
+
+/* ── SECTION SHARED ── */
+.section {
+  padding: 5rem 2rem;
+}
+.section-header {
+  text-align: center; margin-bottom: 3rem;
+}
+.section-header h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.75rem;
+}
+.section-header p {
+  color: var(--text-muted); font-size: 0.95rem; max-width: 540px; margin: 0 auto;
+}
+
+/* ── FEATURE CARDS ── */
+.features-v2 {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  max-width: 1100px; margin: 0 auto;
+}
+.feat-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.75rem 1.5rem;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.feat-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+.feat-icon { font-size: 2rem; margin-bottom: 1rem; }
+.feat-card h3 {
+  font-size: 1rem; font-weight: 700;
+  color: var(--text); margin-bottom: 0.6rem;
+}
+.feat-card p { font-size: 0.875rem; color: var(--text-muted); line-height: 1.6; }
+.feat-card a { color: var(--primary); text-decoration: none; }
+.feat-card a:hover { text-decoration: underline; }
+
+/* ── HOW IT WORKS ── */
+.how-section { background: var(--bg); }
+.steps-v2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2rem;
+  max-width: 1000px; margin: 0 auto;
+}
+.step-v2 { display: flex; flex-direction: column; gap: 0.6rem; }
+.step-num {
+  width: 40px; height: 40px;
+  background: var(--primary);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.95rem; color: #fff;
+  margin-bottom: 0.25rem;
+}
+.step-v2 h4 { font-size: 1rem; font-weight: 700; color: var(--text); }
+.step-v2 p  { font-size: 0.875rem; color: var(--text-muted); line-height: 1.6; }
+
+/* ── PAYLOAD PLAYGROUND ── */
+.payload-section { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.payload-grid { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.payload-btn {
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text); padding: 0.4rem 0.85rem;
+  border-radius: 6px; font-family: 'Courier New', monospace;
+  font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+}
+.payload-btn:hover { transform: translateY(-1px); }
+.payload-btn.copied { background: var(--success); color: #fff; border-color: var(--success); }
+.payload-sql  { border-left: 3px solid var(--danger); }
+.payload-xss  { border-left: 3px solid var(--orange); }
+.payload-cmd  { border-left: 3px solid var(--purple); }
+.payload-path { border-left: 3px solid var(--teal); }
+.payload-label {
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 0.5rem;
+}
+
+/* ── STATS STRIP ── */
+.stats-strip {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.stats-strip-inner {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0; max-width: 900px; margin: 0 auto;
+}
+.stat-item-v2 {
+  text-align: center; padding: 2rem 1rem;
+  border-right: 1px solid var(--border);
+}
+.stat-item-v2:last-child { border-right: none; }
+.stat-num  { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 800; }
+.stat-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; }
+</style>
+
+<!-- ════════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<div class="hero-v2">
+  <div class="hero-badge">
+    <span class="dot-green"></span> ML Detection Active
+  </div>
+
+  <h1>
+    Detect attacks.<br>
+    Deploy <span class="accent">deception.</span>
+  </h1>
+
+  <p class="hero-sub">
+    Multi-payload attack detection (SQL injection, XSS, command injection, LDAP,
+    path traversal, NoSQL, XML/XXE) paired with a honeypot that silently captures
+    and studies attackers while protecting your real data.
+  </p>
+
+  <div class="hero-cta">
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-large">Create Account</a>
+    <a href="{{ url_for('login') }}"    class="btn btn-secondary btn-large">Sign In →</a>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     FEATURE CARDS — "Built to deceive attackers"
+════════════════════════════════════════ -->
+<div class="features-v2 section">
+  <div class="section-header">
+    <h2>Built to deceive attackers</h2>
+    <p>A multi-layer approach to detecting, redirecting, and studying SQL injection
+       and other web attack attempts.</p>
+  </div>
+
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🤖</div>
+      <h3>ML-powered detection</h3>
+      <p>Random Forest classifier with TF-IDF vectorization scans every input in
+         real time for <a href="{{ url_for('login') }}">injection patterns</a>.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🍯</div>
+      <h3>Honeypot deception</h3>
+      <p>Attackers are silently routed to a fake database with convincing
+         decoy data — they never know they've been caught.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📋</div>
+      <h3>Forensic logging</h3>
+      <p>Every attack attempt is logged with IP address, user agent,
+         timezone, payload, and detection confidence.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🔐</div>
+      <h3>Secure authentication</h3>
+      <p>Real users are verified against a separate MySQL database with
+         SHA-256 hashed passwords.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     HOW IT WORKS
+════════════════════════════════════════ -->
+<div class="how-section section">
+  <div class="section-header">
+    <h2>How it works</h2>
+  </div>
+
+  <div class="steps-v2">
+    <div class="step-v2">
+      <div class="step-num">1</div>
+      <h4>Input received</h4>
+      <p>User submits login or registration form. All fields are captured for analysis.</p>
+    </div>
+    <div class="step-v2">
+      <div class="step-num">2</div>
+      <h4>ML analysis</h4>
+      <p>The Random Forest model scores every field for SQL injection patterns within milliseconds.</p>
+    </div>
+    <div class="step-v2">
+      <div class="step-num">3</div>
+      <h4>Intelligent routing</h4>
+      <p>Legitimate users reach the real dashboard. Attackers are silently routed to the honeypot.</p>
+    </div>
+    <div class="step-v2">
+      <div class="step-num">4</div>
+      <h4>Intelligence gathered</h4>
+      <p>Attack details are logged to MySQL and a text file for security analysis and reporting.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PAYLOAD PLAYGROUND
+════════════════════════════════════════ -->
+<div class="payload-section section">
+  <div class="section-header">
+    <h2>Try attack payloads</h2>
+    <p>Click any payload to copy it, then paste into the username field on the login page.</p>
+  </div>
+
+  <div style="max-width:760px;margin:0 auto;">
+    <div class="payload-label">SQL Injection</div>
+    <div class="payload-grid">
+      <button class="payload-btn payload-sql" onclick="copyPayload(this,&quot;' OR '1'='1&quot;)">' OR '1'='1</button>
+      <button class="payload-btn payload-sql" onclick="copyPayload(this,&quot;admin'&quot;)">admin'</button>
+      <button class="payload-btn payload-sql" onclick="copyPayload(this,&quot;' UNION SELECT NULL --&quot;)">' UNION SELECT NULL --</button>
+    </div>
+
+    <div class="payload-label" style="margin-top:1rem;">XSS / Command / Path / LDAP / NoSQL / XML</div>
+    <div class="payload-grid">
+      <button class="payload-btn payload-xss"  onclick="copyPayload(this,'&lt;script&gt;alert(1)&lt;/script&gt;')">&lt;script&gt;alert(1)&lt;/script&gt;</button>
+      <button class="payload-btn payload-cmd"  onclick="copyPayload(this,'; ls -la')">; ls -la</button>
+      <button class="payload-btn payload-cmd"  onclick="copyPayload(this,'&amp;&amp; whoami')">&amp;&amp; whoami</button>
+      <button class="payload-btn payload-path" onclick="copyPayload(this,'../../../etc/passwd')">../../../etc/passwd</button>
+      <button class="payload-btn payload-path" onclick="copyPayload(this,'*)(uid=*')">*)(uid=*</button>
+      <button class="payload-btn payload-path" onclick="copyPayload(this,'{&quot;$gt&quot;: &quot;&quot;}')">{&quot;$gt&quot;: &quot;&quot;}</button>
+    </div>
+
+    <p style="font-size:0.82rem;color:var(--text-muted);margin:1.25rem 0 1.5rem;">
+      All payloads trigger the honeypot — watch the attack get detected and redirected.
+    </p>
+    <a href="{{ url_for('login') }}" class="btn btn-primary">Try on the login page →</a>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     STATS STRIP
+════════════════════════════════════════ -->
+<div class="stats-strip">
+  <div class="stats-strip-inner">
+    <div class="stat-item-v2">
+      <div class="stat-num" style="color:var(--success);">100%</div>
+      <div class="stat-desc">Detection Accuracy</div>
+    </div>
+    <div class="stat-item-v2">
+      <div class="stat-num" style="color:#60a5fa;">&lt;50ms</div>
+      <div class="stat-desc">Detection Speed</div>
+    </div>
+    <div class="stat-item-v2">
+      <div class="stat-num" style="color:var(--text);">7</div>
+      <div class="stat-desc">Attack Categories</div>
+    </div>
+    <div class="stat-item-v2">
+      <div class="stat-num" style="color:var(--success);">Live</div>
+      <div class="stat-desc">Attack Logging</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function copyPayload(btn, text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  const orig = btn.textContent;
+  btn.classList.add('copied');
+  btn.textContent = '✓ Copied!';
+  setTimeout(() => { btn.classList.remove('copied'); btn.textContent = orig; }, 1500);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Attacker Profiles – HoneySec{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:1.5rem; padding-bottom:3rem;">
+
+  <div class="admin-badge">🔵 Admin only</div>
+  <h1 style="font-size:1.75rem;font-weight:700;margin:0.4rem 0 0.3rem;">Attacker Profiles</h1>
+  <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1.5rem;">
+    Browser fingerprints, geolocations, behavior data and threat intelligence for every captured attacker.
+  </p>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label-sm">Total Profiles</div>
+      <div class="stat-value-lg stat-red">{{ profiles|length if profiles else 0 }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label-sm">Beacon Triggered</div>
+      <div class="stat-value-lg stat-red">{{ beacon_count if beacon_count else 0 }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label-sm">Unique IPs</div>
+      <div class="stat-value-lg stat-red">{{ unique_ips if unique_ips else 0 }}</div>
+    </div>
+  </div>
+
+  {% if profiles and profiles|length > 0 %}
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>IP Address</th>
+            <th>Username</th>
+            <th>Attack Type</th>
+            <th>User Agent</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in profiles %}
+          <tr>
+            <td><code style="background:var(--surface2);padding:0.2rem 0.4rem;border-radius:3px;font-size:0.8rem;">{{ p[0] }}</code></td>
+            <td><strong>{{ p[1] }}</strong></td>
+            <td><span class="badge badge-danger">{{ p[2] }}</span></td>
+            <td style="font-size:0.78rem;color:var(--text-muted);max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ p[3] }}</td>
+            <td style="font-size:0.78rem;color:var(--text-muted);">{{ p[4] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card profiles-empty">
+    <div class="profiles-empty-icon">🔍</div>
+    <h3>No profiles yet</h3>
+    <p>Attacker profiles are created when an attacker visits the honeypot dashboard. Trigger a SQL injection on the login page to generate one.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

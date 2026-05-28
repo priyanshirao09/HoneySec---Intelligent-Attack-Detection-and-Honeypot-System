@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Login – HoneySec{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="login-container">
+    <div class="login-box">
+      <h2>🔐 Secure Login</h2>
+      <p class="subtitle">Enter your credentials to access the system</p>
+
+      {% if error %}
+      <div class="alert alert-error"><strong>Error:</strong> {{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" class="form-control"
+                 placeholder="Enter username" required>
+          <div id="username-status" class="input-status"></div>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control"
+                 placeholder="Enter password" required>
+          <div id="password-status" class="input-status"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Login</button>
+      </form>
+
+      <div class="login-info">
+        <strong>ℹ️ System Info:</strong>
+        <ul>
+          <li>All requests are monitored for security</li>
+          <li>ML-based SQL injection detection active</li>
+          <li>Suspicious activity will be logged</li>
+        </ul>
+      </div>
+
+      <div style="text-align:center;margin-top:1.25rem;font-size:0.875rem;color:var(--text-muted);">
+        Don't have an account? <a href="{{ url_for('register') }}" style="color:#60a5fa;">Register here</a>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <h3>🛡️ Protected by HoneySec</h3>
+      <p style="font-size:0.875rem;color:var(--text-muted);">
+        This system uses machine learning to detect and prevent SQL injection attacks.
+      </p>
+      <div class="stats">
+        <div class="stat-item">
+          <span class="stat-value">99.2%</span>
+          <span class="stat-label">Detection Rate</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">Real-time</span>
+          <span class="stat-label">Analysis</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">Honeypot</span>
+          <span class="stat-label">Deception</span>
+        </div>
+      </div>
+
+      <h4 style="margin-bottom:0.5rem;font-size:0.9rem;">Valid Test Accounts:</h4>
+      <div class="test-credentials">
+        <code>admin / admin123</code>
+        <code>demo / demo123</code>
+        <code>alice / alice2024</code>
+      </div>
+
+      <h4 style="margin:1rem 0 0.5rem;font-size:0.9rem;">Example SQL Injection:</h4>
+      <div class="attack-examples">
+        <code>' OR '1'='1</code>
+        <code>admin' --</code>
+        <code>' OR 1=1--</code>
+      </div>
+      <p class="warning-text">⚠️ SQL injection attempts will be redirected to honeypot</p>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('username').addEventListener('input', function(e) { checkInput(e.target, 'username-status'); });
+document.getElementById('password').addEventListener('input', function(e) { checkInput(e.target, 'password-status'); });
+function checkInput(input, statusId) {
+  const value = input.value;
+  const statusDiv = document.getElementById(statusId);
+  const patterns = ["'", "--", ";", "union", "select", "drop", "or 1=1"];
+  let isSuspicious = false;
+  for (let p of patterns) { if (value.toLowerCase().includes(p)) { isSuspicious = true; break; } }
+  if (isSuspicious && value.length > 0) {
+    statusDiv.innerHTML = '⚠️ Suspicious pattern detected';
+    statusDiv.className = 'input-status warning';
+  } else if (value.length > 0) {
+    statusDiv.innerHTML = '✓ Input looks normal';
+    statusDiv.className = 'input-status success';
+  } else {
+    statusDiv.innerHTML = '';
+    statusDiv.className = 'input-status';
+  }
+}
+</script>
+{% endblock %}

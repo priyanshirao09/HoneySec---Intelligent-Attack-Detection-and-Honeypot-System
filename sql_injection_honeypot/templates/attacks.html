@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Attack Logs – HoneySec{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:1.5rem; padding-bottom:3rem;">
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+    <div>
+      <div class="admin-badge">🔺 Admin only</div>
+      <h1 class="page-header" style="padding:0;margin:0;">Attack Logs</h1>
+      <p style="color:var(--text-muted);font-size:0.875rem;margin-top:0.3rem;">
+        Real-time log of all detected attacks — SQL injection, XSS, command injection, LDAP, path traversal, NoSQL, and XML/XXE.
+      </p>
+    </div>
+    <div id="profileAlert" class="no-profile-alert" style="display:none;">
+      ✕ No profile found for IP 127.0.0.1
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label-sm">Total Attacks</div>
+      <div class="stat-value-lg stat-red">{{ attacks|length }}</div>
+      <div class="stat-sub">All attack types combined</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label-sm">Honeypot Success</div>
+      <div class="stat-value-lg stat-red">100%</div>
+      <div class="stat-sub">All redirected silently</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label-sm">Detection Engines</div>
+      <div class="stat-value-lg stat-white">ML + Regex</div>
+      <div class="stat-sub">7 attack categories</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label-sm">Real DB Status</div>
+      <div class="stat-value-lg stat-green">Safe</div>
+      <div class="stat-sub">Zero successful breaches</div>
+    </div>
+  </div>
+
+  <!-- Status Strip -->
+  <div class="status-strip">
+    <span><span class="dot dot-green"></span> ML Detection: Active</span>
+    <span><span class="dot dot-green"></span> Pattern Engine: Active</span>
+    <span><span class="dot dot-green"></span> Honeypot: Online</span>
+    <span><span class="dot dot-green"></span> Real DB: Protected</span>
+  </div>
+
+  <!-- Attack Type Tags -->
+  <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+    <span style="font-size:0.8rem;color:var(--text-muted);">Attack types:</span>
+    <div class="type-tags">
+      <span class="type-tag badge badge-danger">SQL Injection</span>
+      <span class="type-tag badge badge-orange">XSS</span>
+      <span class="type-tag badge badge-purple">Command Injection</span>
+      <span class="type-tag badge badge-info">LDAP Injection</span>
+      <span class="type-tag badge badge-teal">Path Traversal</span>
+      <span class="type-tag badge badge-success">NoSQL Injection</span>
+      <span class="type-tag badge badge-pink">XML/XXE</span>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <input class="filter-input" id="filterInput" type="text"
+      placeholder="🔍 Filter by IP, username, attack..." oninput="filterTable()">
+    <select class="filter-select" id="typeFilter" onchange="filterTable()">
+      <option value="">All attack types</option>
+      <option value="SQL Injection">SQL Injection</option>
+      <option value="XSS">XSS</option>
+      <option value="Command Injection">Command Injection</option>
+      <option value="LDAP Injection">LDAP Injection</option>
+      <option value="Path Traversal">Path Traversal</option>
+      <option value="NoSQL Injection">NoSQL Injection</option>
+      <option value="XML/XXE">XML/XXE</option>
+      <option value="SQL Injection - Registration">SQL Injection - Registration</option>
+    </select>
+    <span class="result-count" id="resultCount">Showing all {{ attacks|length }} records</span>
+  </div>
+
+  {% if attacks %}
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="table-wrap">
+      <table id="attacksTable">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>IP Address</th>
+            <th>Username Attempted</th>
+            <th>Password Attempted</th>
+            <th>Timezone</th>
+            <th>Attack Type</th>
+          </tr>
+        </thead>
+        <tbody id="attacksBody">
+          {% for attack in attacks %}
+          <tr>
+            <td style="font-size:0.8rem;color:var(--text-muted);">{{ attack[0] }}</td>
+            <td><code style="background:var(--surface2);padding:0.2rem 0.4rem;border-radius:3px;font-size:0.8rem;">{{ attack[1] }}</code></td>
+            <td><span style="background:rgba(239,68,68,0.1);color:#fca5a5;padding:0.2rem 0.5rem;border-radius:4px;font-family:monospace;font-size:0.8rem;">{{ attack[2] }}</span></td>
+            <td><span style="background:rgba(239,68,68,0.1);color:#fca5a5;padding:0.2rem 0.5rem;border-radius:4px;font-family:monospace;font-size:0.8rem;">{{ attack[3] }}</span></td>
+            <td style="font-size:0.82rem;">{{ attack[4] }}</td>
+            <td>
+              {% set t = attack[5] %}
+              {% if 'SQL' in t %}
+                <span class="badge badge-danger">{{ t }}</span>
+              {% elif 'XSS' in t %}
+                <span class="badge badge-orange">{{ t }}</span>
+              {% elif 'Command' in t %}
+                <span class="badge badge-purple">{{ t }}</span>
+              {% elif 'LDAP' in t %}
+                <span class="badge badge-info">{{ t }}</span>
+              {% elif 'Path' in t %}
+                <span class="badge badge-teal">{{ t }}</span>
+              {% elif 'NoSQL' in t %}
+                <span class="badge badge-success">{{ t }}</span>
+              {% elif 'XML' in t %}
+                <span class="badge badge-pink">{{ t }}</span>
+              {% else %}
+                <span class="badge badge-warning">{{ t }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="text-align:center;padding:4rem 2rem;">
+    <div style="font-size:3rem;margin-bottom:1rem;">✅</div>
+    <h3>No Attacks Detected Yet</h3>
+    <p style="color:var(--text-muted);margin-top:0.5rem;">The system is monitoring all requests. Attack attempts will appear here.</p>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+function filterTable() {
+  const q = document.getElementById('filterInput').value.toLowerCase();
+  const type = document.getElementById('typeFilter').value.toLowerCase();
+  const rows = document.querySelectorAll('#attacksBody tr');
+  let count = 0;
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    const match = text.includes(q) && (type === '' || text.includes(type));
+    row.style.display = match ? '' : 'none';
+    if (match) count++;
+  });
+  document.getElementById('resultCount').textContent =
+    q || type ? `Showing ${count} of {{ attacks|length }} records` : `Showing all {{ attacks|length }} records`;
+}
+setTimeout(() => {
+  const el = document.getElementById('profileAlert');
+  if (el) el.style.display = 'inline-flex';
+}, 500);
+</script>
+{% endblock %}

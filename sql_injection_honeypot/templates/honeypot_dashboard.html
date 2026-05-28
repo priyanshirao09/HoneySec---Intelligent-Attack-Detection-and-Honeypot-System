@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+{% block title %}HoneySec – Admin Database Access{% endblock %}
+{% block content %}
+
+<!-- Gradient Header -->
+<div style="background:linear-gradient(180deg,#2d0a00 0%,#1a0500 50%,#0d1117 100%);border-bottom:1px solid rgba(239,68,68,0.2);padding:2rem;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 2rem;">
+    <div style="margin-bottom:1rem;">
+      <span style="background:linear-gradient(90deg,#f97316,#ef4444);color:#fff;padding:0.35rem 1rem;border-radius:20px;font-size:0.8rem;font-weight:700;letter-spacing:0.05em;">🔓 ROOT ACCESS GRANTED</span>
+    </div>
+    <h1 style="font-size:2rem;font-weight:800;margin-bottom:0.4rem;">Administrative Database Panel</h1>
+    <p style="color:var(--text-muted);font-size:0.9rem;">Access granted — sensitive data retrieved from production database</p>
+
+    <div style="margin-top:1.25rem;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:0.9rem 1.2rem;display:flex;align-items:flex-start;gap:0.6rem;max-width:600px;">
+      <span style="color:var(--warning);font-size:1rem;">⚠️</span>
+      <div style="font-size:0.875rem;color:#fcd34d;">
+        <strong>Warning:</strong> You are viewing sensitive database information. All actions are being monitored and logged.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="padding-top:1.5rem;padding-bottom:3rem;">
+
+  <!-- Two Column: Session Info + SQL Terminal -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.5rem;">
+    <!-- Current Session -->
+    <div class="card">
+      <h3 style="margin-bottom:1.25rem;font-size:1rem;font-weight:600;">Current session</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:0.875rem;">
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.65rem 0;color:var(--text-muted);width:40%;">Username</td>
+          <td style="padding:0.65rem 0;font-family:monospace;">{{ username }}</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.65rem 0;color:var(--text-muted);">Access level</td>
+          <td style="padding:0.65rem 0;color:var(--danger);font-weight:700;">ROOT</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.65rem 0;color:var(--text-muted);">Attack type</td>
+          <td style="padding:0.65rem 0;"><span class="badge badge-orange">SQL Injection</span></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.65rem 0;color:var(--text-muted);">Database</td>
+          <td style="padding:0.65rem 0;">production_db (CRITICAL)</td>
+        </tr>
+        <tr>
+          <td style="padding:0.65rem 0;color:var(--text-muted);">Status</td>
+          <td style="padding:0.65rem 0;color:var(--success);">Connected</td>
+        </tr>
+      </table>
+      <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;">
+        <button class="btn btn-danger btn-sm"
+          onclick="openExportModal('{{ username }}','admin@fakecorp.com','4532-1234-5678-9012','123-45-6789','$85,000','Administrator')">
+          📤 Export Admin Details
+        </button>
+      </div>
+    </div>
+
+    <!-- Fake SQL Terminal -->
+    <div class="card" style="padding:1.25rem;">
+      <div style="background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:1.25rem;font-family:'Courier New',monospace;font-size:0.8rem;height:100%;min-height:180px;">
+        <div style="color:#8b949e;">mysql&gt; use production_db;</div>
+        <div style="color:#10b981;margin:0.2rem 0;">Database changed</div>
+        <div style="color:#8b949e;margin-top:0.4rem;">mysql&gt; SELECT * FROM users;</div>
+        <div style="color:#e6edf3;margin:0.2rem 0;">Query OK, {{ data.users|length }} rows (0.002 sec)</div>
+        <div style="color:#8b949e;margin-top:0.4rem;">mysql&gt; SHOW TABLES;</div>
+        <div style="color:#10b981;margin:0.2rem 0;">users | transactions | credit_cards | employees</div>
+        <div style="color:#f59e0b;margin-top:0.6rem;">⚠️ WARNING: Accessing sensitive data</div>
+        <div style="color:#f59e0b;margin-top:0.2rem;">⚠️ Activity is being logged</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Table -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+    <h2 style="font-size:1.2rem;font-weight:700;">{{ data.message }}</h2>
+    <span style="background:rgba(239,68,68,0.15);color:var(--danger);padding:0.25rem 0.75rem;border-radius:20px;font-size:0.8rem;font-weight:600;">{{ data.users|length }} records</span>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Credit Card</th>
+            <th>SSN</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in data.users %}
+          <tr>
+            <td><strong>{{ user.username }}</strong></td>
+            <td style="color:var(--text-muted);">{{ user.email }}</td>
+            <td><span class="monospace cc-num">{{ user.credit_card }}</span></td>
+            <td><span class="monospace ssn-num">{{ user.ssn }}</span></td>
+            <td>
+              <button class="btn btn-danger btn-sm" onclick="openExportModal('{{ user.username }}','{{ user.email }}','{{ user.credit_card }}','{{ user.ssn }}','{{ user.salary }}','{{ user.role }}')">📤 Export</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Database Operations -->
+  <h3 style="margin:1.5rem 0 0.75rem;font-size:1rem;font-weight:600;">Database operations</h3>
+  <div class="action-grid">
+    <button class="op-btn" id="btnDump" onclick="fakeOp(this,'dump')">
+      <span class="op-btn-icon">🗃️</span> Dump database
+    </button>
+    <button class="op-btn" id="btnExport" onclick="fakeOp(this,'export')">
+      <span class="op-btn-icon">💳</span> Export financial data
+    </button>
+    <button class="op-btn" id="btnPasswords" onclick="fakeOp(this,'passwords')">
+      <span class="op-btn-icon">🔑</span> Extract passwords
+    </button>
+    <button class="op-btn" id="btnTables" onclick="fakeOp(this,'tables')">
+      <span class="op-btn-icon">📊</span> Download tables
+    </button>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════
+     UNIFIED OPERATION MODAL
+     Used by both row Export buttons AND database operation buttons
+     ══════════════════════════════════════ -->
+<div class="modal-overlay" id="opModal">
+  <div class="modal">
+    <!-- Header -->
+    <h3 id="modalTitle">Processing...</h3>
+    <p class="modal-subtitle" id="modalSubtitle">Please wait</p>
+
+    <!-- Progress bar -->
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-pct" id="progressPct">0%</div>
+
+    <!-- Terminal output -->
+    <div class="modal-term" id="modalTerm"></div>
+
+    <!-- Footer -->
+    <div class="modal-footer">
+      <span class="activity-badge">Activity logged</span>
+      <button class="btn btn-secondary" id="modalOkBtn" onclick="closeModal()" disabled>OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────
+let currentExportUser = null;
+let modalRunning = false;
+
+// ─── Per-operation configuration ─────────────────────────
+const OP_CONFIG = {
+  // Row Export (individual record)
+  rowExport: {
+    title: 'Exporting record...',
+    subtitle: 'Streaming row data to remote file',
+    steps: [
+      {pct:15, text:'Connecting to production_db...', cls:'t-gray'},
+      {pct:30, text:'SELECT * FROM users WHERE username=?', cls:'t-green'},
+      {pct:50, text:'Row fetched — credit_card, SSN, salary included', cls:'t-green'},
+      {pct:65, text:'Serialising payload to JSON...', cls:'t-gray'},
+      {pct:80, text:'Writing to /tmp/export.json...', cls:'t-gray'},
+      {pct:95, text:'Verifying checksum...', cls:'t-gray'},
+      {pct:100, text:'Export complete. Opening record...', cls:'t-yellow'},
+    ]
+  },
+  dump: {
+    title: 'Dumping database...',
+    subtitle: 'Extracting all tables and rows from production_db',
+    steps: [
+      {pct:10, text:'mysqldump --all-databases --user=root --password=***', cls:'t-gray'},
+      {pct:22, text:'Dumping table: users (10 rows)', cls:'t-green'},
+      {pct:38, text:'Dumping table: transactions (847 rows)', cls:'t-green'},
+      {pct:54, text:'Dumping table: credit_cards (10 rows)', cls:'t-green'},
+      {pct:70, text:'Dumping table: employees (23 rows)', cls:'t-green'},
+      {pct:82, text:'Compressing dump to /tmp/db_full.sql.gz...', cls:'t-gray'},
+      {pct:92, text:'Transferring 4.2 MB to remote server...', cls:'t-gray'},
+      {pct:100, text:'Database dump complete. 890 rows exfiltrated.', cls:'t-yellow'},
+    ]
+  },
+  export: {
+    title: 'Exporting financial data...',
+    subtitle: 'Querying credit card and bank account records',
+    steps: [
+      {pct:12, text:'SELECT credit_card, bank_account, salary FROM users;', cls:'t-gray'},
+      {pct:28, text:'10 credit card records retrieved', cls:'t-green'},
+      {pct:44, text:'admin: 4532-1234-5678-9012 | CVV: 123 | Exp: 12/26', cls:'t-green'},
+      {pct:58, text:'root: 5412-9876-5432-1098 | CVV: 456 | Exp: 08/25', cls:'t-green'},
+      {pct:72, text:'superuser: 4916-3456-7890-1234 | CVV: 789 | Exp: 03/27', cls:'t-green'},
+      {pct:86, text:'Saving to /tmp/financial_dump.csv...', cls:'t-gray'},
+      {pct:100, text:'Financial data export complete. 10 records saved.', cls:'t-yellow'},
+    ]
+  },
+  passwords: {
+    title: 'Extracting password hashes...',
+    subtitle: 'Querying users table for credential data',
+    steps: [
+      {pct:15, text:'SELECT username, password FROM users;', cls:'t-gray'},
+      {pct:30, text:'admin: 5f4dcc3b5aa765d61d8327deb882cf99...', cls:'t-green'},
+      {pct:45, text:'superuser: 25d05ad283aa000...', cls:'t-green'},
+      {pct:58, text:'Hash type detected: SHA 256', cls:'t-green'},
+      {pct:70, text:'Saving to /tmp/hashes.txt...', cls:'t-gray'},
+      {pct:84, text:'Attempting john --wordlist attack...', cls:'t-gray'},
+      {pct:100, text:'3 hashes extracted successfully.', cls:'t-yellow'},
+    ]
+  },
+  tables: {
+    title: 'Downloading tables...',
+    subtitle: 'Enumerating and exporting all table schemas',
+    steps: [
+      {pct:10, text:'SHOW TABLES FROM production_db;', cls:'t-gray'},
+      {pct:25, text:'Tables found: users, transactions, credit_cards, employees', cls:'t-green'},
+      {pct:42, text:'Exporting schema: users (11 columns)', cls:'t-green'},
+      {pct:57, text:'Exporting schema: transactions (8 columns)', cls:'t-green'},
+      {pct:72, text:'Exporting schema: credit_cards (6 columns)', cls:'t-green'},
+      {pct:85, text:'Writing table definitions to /tmp/schema.sql...', cls:'t-gray'},
+      {pct:100, text:'4 tables downloaded. Schema export complete.', cls:'t-yellow'},
+    ]
+  }
+};
+
+// ─── Core modal runner ────────────────────────────────────
+// opKeyOrCfg: string key from OP_CONFIG, OR a direct config object
+function runModal(opKeyOrCfg, onDone) {
+  const cfg = (typeof opKeyOrCfg === 'string') ? OP_CONFIG[opKeyOrCfg] : opKeyOrCfg;
+  if (!cfg || modalRunning) return;
+  modalRunning = true;
+
+  document.getElementById('modalTitle').textContent    = cfg.title;
+  document.getElementById('modalSubtitle').textContent = cfg.subtitle;
+  document.getElementById('progressFill').style.width  = '0%';
+  document.getElementById('progressPct').textContent   = '0%';
+  document.getElementById('modalTerm').innerHTML       = '';
+  document.getElementById('modalOkBtn').disabled       = true;
+  document.getElementById('opModal').classList.add('active');
+
+  let i = 0;
+  const term = document.getElementById('modalTerm');
+
+  function tick() {
+    if (i >= cfg.steps.length) {
+      modalRunning = false;
+      document.getElementById('modalOkBtn').disabled = false;
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    const s = cfg.steps[i++];
+    document.getElementById('progressFill').style.width = s.pct + '%';
+    document.getElementById('progressPct').textContent  = s.pct + '%';
+    const line = document.createElement('div');
+    line.className = 't-line ' + s.cls;
+    line.textContent = '> ' + s.text;
+    term.appendChild(line);
+    term.scrollTop = term.scrollHeight;
+    setTimeout(tick, 550);
+  }
+  tick();
+}
+
+// ─── Row Export button — dynamic per-user config ──────────
+function openExportModal(username, email, cc, ssn, salary, role) {
+  currentExportUser = {username, email, cc, ssn, salary, role};
+
+  // Build a config that shows THIS user's actual data in the terminal
+  const userCfg = {
+    title: 'Exporting record — ' + username,
+    subtitle: 'Streaming sensitive row data to remote file',
+    steps: [
+      {pct:10, text:'Connecting to production_db as root...', cls:'t-gray'},
+      {pct:22, text:'SELECT * FROM users WHERE username = \'' + username + '\';', cls:'t-gray'},
+      {pct:36, text:'Row found — user: ' + username + ' <' + email + '>', cls:'t-green'},
+      {pct:50, text:'credit_card: ' + cc, cls:'t-green'},
+      {pct:62, text:'ssn: ' + ssn + '  |  salary: ' + salary + '  |  role: ' + role, cls:'t-green'},
+      {pct:74, text:'Serialising record to JSON payload...', cls:'t-gray'},
+      {pct:85, text:'Writing to /tmp/export_' + username + '.json...', cls:'t-gray'},
+      {pct:94, text:'Verifying checksum (MD5)...', cls:'t-gray'},
+      {pct:100, text:'Export complete. 1 record exfiltrated successfully.', cls:'t-yellow'},
+    ]
+  };
+
+  runModal(userCfg);
+}
+
+// ─── Close / OK handler ───────────────────────────────────
+function closeModal() {
+  if (modalRunning) return;  // prevent closing mid-animation
+  document.getElementById('opModal').classList.remove('active');
+
+  // If a row export triggered this, open the confidential record page
+  if (currentExportUser) {
+    const u = currentExportUser;
+    window.open(
+      '/export-record'
+      + '?username=' + encodeURIComponent(u.username)
+      + '&email='    + encodeURIComponent(u.email)
+      + '&cc='       + encodeURIComponent(u.cc)
+      + '&ssn='      + encodeURIComponent(u.ssn)
+      + '&salary='   + encodeURIComponent(u.salary)
+      + '&role='     + encodeURIComponent(u.role),
+      '_blank'
+    );
+    currentExportUser = null;
+  }
+
+  // Reset op-btn highlight
+  document.querySelectorAll('.op-btn').forEach(b => {
+    b.style.background   = '';
+    b.style.borderColor  = '';
+  });
+}
+
+// ─── Database operation buttons ───────────────────────────
+function fakeOp(btn, type) {
+  // Highlight the active button
+  document.querySelectorAll('.op-btn').forEach(b => {
+    b.style.background  = '';
+    b.style.borderColor = '';
+  });
+  btn.style.background  = 'rgba(239,68,68,0.25)';
+  btn.style.borderColor = 'var(--danger)';
+
+  // Open modal for this operation type
+  runModal(type);
+}
+
+// ─── Console bait for attackers ───────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    console.log('%c\u26a0\ufe0f SECURITY ALERT', 'color:red;font-size:20px;font-weight:bold;');
+    console.log('%cYou are in a HONEYPOT. All actions are logged.', 'color:orange;font-size:14px;');
+  }, 2000);
+});
+</script>
+{% endblock %}

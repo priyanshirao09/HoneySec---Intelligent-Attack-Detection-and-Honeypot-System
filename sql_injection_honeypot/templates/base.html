@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HoneySec{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- Apply saved theme BEFORE page renders (prevents flash) -->
+  <script>
+    (function() {
+      const t = localStorage.getItem('honeysec-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="{{ url_for('index') }}" class="nav-brand">
+        <div class="nav-logo">🛡</div>
+        <h2>HoneySec</h2>
+      </a>
+      <div class="nav-links">
+        {% if session.get('username') %}
+          <span class="nav-user">{{ session.get('username') }}</span>
+          {% if not session.get('is_honeypot') %}
+            <a href="{{ url_for('view_attacks') }}">Attack Logs</a>
+            <a href="{{ url_for('attacker_profiles') }}">Attacker Profiles</a>
+          {% endif %}
+          <a href="{{ url_for('logout') }}">Sign out</a>
+        {% else %}
+          <a href="{{ url_for('index') }}">Home</a>
+          <a href="{{ url_for('login') }}">Sign in</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding:0.35rem 1rem;font-size:0.85rem;">Register</a>
+        {% endif %}
+        <!-- Theme toggle always visible -->
+        <button class="theme-btn" id="themeToggle" title="Toggle light/dark theme" onclick="toggleTheme()">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container" style="padding-top:1rem;">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>HoneySec &middot; SQL Injection Detection with Deception-Based Security &middot; Minor Project, Sem 2 &middot; NFSU Gandhinagar</p>
+    </div>
+  </footer>
+
+  <script>
+    // Set button icon on load
+    (function() {
+      const theme = localStorage.getItem('honeysec-theme') || 'dark';
+      document.getElementById('themeToggle').textContent = theme === 'dark' ? '🌙' : '☀️';
+    })();
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('honeysec-theme', next);
+      document.getElementById('themeToggle').textContent = next === 'dark' ? '🌙' : '☀️';
+    }
+  </script>
+</body>
+</html>

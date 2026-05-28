@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – HoneySec{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:1.5rem;padding-bottom:3rem;">
+
+  <div class="dashboard-header">
+    <h1>✅ Welcome, {{ username }}</h1>
+    <p class="success-message">You have successfully logged into the real database system.</p>
+  </div>
+
+  <div class="card">
+    <h3>👤 User Information</h3>
+    <div class="info-grid">
+      <div class="info-item"><div class="label">Username</div><div class="value">{{ username }}</div></div>
+      <div class="info-item"><div class="label">Email</div><div class="value">{{ email }}</div></div>
+      <div class="info-item"><div class="label">Access Level</div><div class="value"><span class="badge badge-success">Authorized User</span></div></div>
+      <div class="info-item"><div class="label">Role</div><div class="value">{{ role }}</div></div>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+    <div class="card">
+      <h3>🔒 Security Status</h3>
+      <div class="security-status">
+        <div class="status-item"><span class="status-icon">✓</span> Real Database Connection</div>
+        <div class="status-item"><span class="status-icon">✓</span> Secure Authentication (SHA-256)</div>
+        <div class="status-item"><span class="status-icon">✓</span> Protected Session</div>
+        <div class="status-item"><span class="status-icon">✓</span> ML Detection Active</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Available Actions</h3>
+      <div class="action-buttons">
+        <button class="btn btn-primary" onclick="alert('Profile update – real database')">Update Profile</button>
+        <button class="btn btn-primary" onclick="alert('View records – real database')">View Records</button>
+        <button class="btn btn-primary" onclick="alert('Settings – real database')">Settings</button>
+        <a href="{{ url_for('view_attacks') }}" class="btn btn-secondary">View Security Logs</a>
+        <a href="{{ url_for('attacker_profiles') }}" class="btn btn-secondary">Attacker Profiles</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="system-notice">
+    🛡️ This dashboard is protected by the HoneySec SQL Injection Detection System. All requests are monitored in real-time.
+  </div>
+</div>
+{% endblock %}
