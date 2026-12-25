@@ -15,9 +15,9 @@
 
 EMAIL_CONFIG = {
     'enabled': True,                          # Set False to disable alerts
-    'sender_email': 'priyanshirao.gls@gmail.com',
-    'recipient_email': 'priyanshirao.gls@gmail.com',
-    'app_password': 'hhfh tkhv szrw owtq', # Replace with 16-char App Password
+    'sender_email': '',
+    'recipient_email': '',
+    'app_password': '', # Replace with 16-char App Password
     'smtp_server': 'smtp.gmail.com',
     'smtp_port': 587,
 }
